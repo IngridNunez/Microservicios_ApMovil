@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -32,17 +31,44 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioModel crearUsuario(UsuarioModel usuario) {
-        if (repositorio.existsByCorreo(usuario.getCorreo())) {
+        // si el cliente envía id: no permitir crear con id existente
+        if (usuario.getId() != null && repositorio.existsById(usuario.getId())) {
+            throw new IllegalArgumentException("ID ya existe");
+        }
+        // comprobar correo duplicado
+        if (usuario.getCorreo() != null && repositorio.existsByCorreo(usuario.getCorreo())) {
             throw new IllegalArgumentException("Correo ya registrado");
         }
         return repositorio.save(usuario);
     }
 
     @Transactional
-    public void eliminarUsuario(Long id) {
+    public UsuarioModel actualizarUsuario(Long id, UsuarioModel cambios) {
+        // comportamiento sencillo: si existe, aplicar cambios parciales y guardar;
+        // si no existe, asignar id y guardar (equivalente al comportamiento del controller)
         if (!repositorio.existsById(id)) {
-            throw new NoSuchElementException("Usuario no encontrado");
+            cambios.setId(id);
+            return repositorio.save(cambios);
         }
+
+        UsuarioModel existente = repositorio.findById(id).get();
+
+        if (cambios.getNombre() != null) existente.setNombre(cambios.getNombre());
+        if (cambios.getCorreo() != null) existente.setCorreo(cambios.getCorreo());
+        if (cambios.getDireccion() != null) existente.setDireccion(cambios.getDireccion());
+        if (cambios.getClave() != null) existente.setClave(cambios.getClave());
+        if (cambios.getImagenUri() != null) existente.setImagenUri(cambios.getImagenUri());
+
+        return repositorio.save(existente);
+    }
+
+    @Transactional
+    public void eliminarUsuario(Long id) {
+        // sin validaciones adicionales; delega en el repositorio
         repositorio.deleteById(id);
     }
 }
+
+
+
+

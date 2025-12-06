@@ -25,15 +25,14 @@ public class UsuarioModel {
     @Column(name = "correo", nullable = false, unique = true, length = 150)
     private String correo;
 
-    @NotBlank
-    @Column(name = "password", nullable = false, length = 100)
-    private String password;
-
-    @NotNull
-    @Digits(integer = 9, fraction = 0)
-    @Column(name = "telefono", nullable = false)
-    private Long telefono;
-
     @Column(name = "direccion", length = 255)
     private String direccion;
+
+    @NotBlank
+    @Column(name = "clave", nullable = false, length = 100)
+    private String clave;
+
+    @Column(name = "imagen_uri", length = 512)
+    private String imagenUri;
 }
+
